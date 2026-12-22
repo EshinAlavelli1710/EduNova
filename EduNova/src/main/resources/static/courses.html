@@ -1,0 +1,183 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduNova Courses</title>
+<link rel="stylesheet" href="/style.css">
+    <style>
+        body {
+            font-family: Arial;
+            background: #f1f5f9;
+            margin: 0;
+        }
+
+        header {
+            background: #172554;
+            color: white;
+            padding: 20px;
+        }
+
+        main {
+            max-width: 1000px;
+            margin: auto;
+            padding: 25px;
+        }
+
+        .courses {
+            display: grid;
+            grid-template-columns: repeat(
+                auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px #0001;
+        }
+
+        button {
+            background: #172554;
+            color: white;
+            border: 0;
+            padding: 11px 18px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        #message {
+            color: #172554;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>EduNova</h1>
+    <p>Explore Our Courses</p>
+</header>
+
+<main>
+    <h2>Available Courses</h2>
+
+    <div id="courses" class="courses">
+        Loading courses...
+    </div>
+
+    <h2>My Enrolled Courses</h2>
+    <div id="myCourses" class="courses"></div>
+
+    <p id="message"></p>
+</main>
+
+<script>
+
+async function loadCourses() {
+
+    const response = await fetch("/api/courses");
+
+    if (!response.ok) {
+        document.getElementById("courses").innerText =
+            "Unable to load courses.";
+        return;
+    }
+
+    const courses = await response.json();
+    const container = document.getElementById("courses");
+
+    container.replaceChildren();
+
+    if (courses.length === 0) {
+        container.innerText = "No courses available yet.";
+        return;
+    }
+
+    courses.forEach(course => {
+
+        const card = document.createElement("div");
+        card.className = "card";
+
+        const title = document.createElement("h3");
+        title.textContent = course.title;
+
+        const description = document.createElement("p");
+        description.textContent = course.description;
+
+        const duration = document.createElement("p");
+        duration.textContent = "Duration: " + course.duration;
+
+        const button = document.createElement("button");
+        button.textContent = "Enroll Now";
+        button.onclick = () => enroll(course.id);
+
+        card.append(title, description, duration, button);
+        container.appendChild(card);
+    });
+}
+
+async function enroll(id) {
+
+    const response = await fetch(
+        "/api/courses/" + id + "/enroll",
+        {method: "POST"}
+    );
+
+    const message = await response.text();
+
+    document.getElementById("message").innerText = message;
+
+    if (response.ok) {
+        loadMyCourses();
+    }
+
+}
+
+async function loadMyCourses() {
+
+    const response = await fetch("/api/courses/my");
+
+    const container = document.getElementById("myCourses");
+    container.replaceChildren();
+
+    if (!response.ok) {
+        container.innerText = "Login as a student to view your courses.";
+        return;
+    }
+
+    const courses = await response.json();
+
+    if (courses.length === 0) {
+        container.innerText = "You haven't enrolled in any courses.";
+        return;
+    }
+
+    courses.forEach(course => {
+
+        const card = document.createElement("div");
+        card.className = "card";
+
+        const title = document.createElement("h3");
+        title.textContent = course.title;
+
+        const description = document.createElement("p");
+        description.textContent = course.description;
+
+        const duration = document.createElement("p");
+        duration.textContent = "Duration: " + course.duration;
+
+        card.append(title, description, duration);
+        container.appendChild(card);
+    });
+}
+
+loadCourses();
+loadMyCourses();
+
+</script>
+<script src="/chatbot.js"></script>
+</body>
+</html>

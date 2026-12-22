@@ -1,0 +1,142 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Manage FAQs - EduNova</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+<nav>
+    <h2 style="color:white">EduNova Admin</h2>
+    <a href="/admin-dashboard.html">Dashboard</a>
+</nav>
+
+<main>
+    <section class="card">
+        <h2>Add FAQ</h2>
+
+        <form id="faq-form">
+            <label>Question</label>
+            <input id="question" required>
+
+            <label>Answer</label>
+            <textarea id="answer" required></textarea>
+
+            <label>Category</label>
+            <input id="category" placeholder="Registration">
+
+            <label>Keywords (comma separated)</label>
+            <input id="keywords" placeholder="register, signup, account">
+
+            <button type="submit">Save FAQ</button>
+        </form>
+
+        <p id="status" class="message"></p>
+    </section>
+
+    <section class="card">
+        <h2>Existing FAQs</h2>
+        <div id="faq-list">Loading...</div>
+    </section>
+</main>
+
+<script>
+async function loadFAQs() {
+    const response = await fetch("/api/faqs");
+    const faqs = await response.json();
+
+    const list = document.getElementById("faq-list");
+    list.replaceChildren();
+
+    faqs.forEach(faq => {
+        const box = document.createElement("div");
+        box.className = "card";
+
+        const q = document.createElement("h3");
+        q.textContent = faq.question;
+
+        const a = document.createElement("p");
+        a.textContent = faq.answer;
+
+        const edit = document.createElement("button");
+        edit.textContent = "Edit";
+
+        edit.onclick = async () => {
+            const question = prompt("Question:", faq.question);
+            if (question === null) return;
+
+            const answer = prompt("Answer:", faq.answer);
+            if (answer === null) return;
+
+            const result = await fetch("/api/faqs/" + faq.id, {
+                method: "PUT",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify({
+                    question,
+                    answer,
+                    category: faq.category,
+                    keywords: faq.keywords
+                })
+            });
+
+            if (result.ok) loadFAQs();
+            else alert("Could not update FAQ.");
+        };
+
+        const del = document.createElement("button");
+        del.textContent = "Delete";
+
+        del.onclick = async () => {
+            if (!confirm("Delete this FAQ?")) return;
+
+            const result = await fetch("/api/faqs/" + faq.id, {
+                method: "DELETE"
+            });
+
+            if (result.ok) loadFAQs();
+            else alert("Could not delete FAQ.");
+        };
+
+        box.append(q, a, edit, del);
+        list.appendChild(box);
+    });
+}
+
+document.getElementById("faq-form")
+.addEventListener("submit", async event => {
+    event.preventDefault();
+
+    const faq = {
+        question: document.getElementById("question").value.trim(),
+        answer: document.getElementById("answer").value.trim(),
+        category: document.getElementById("category").value.trim(),
+        keywords: document.getElementById("keywords").value.trim()
+    };
+
+    const response = await fetch("/api/faqs", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify(faq)
+    });
+
+    const data = await response.json();
+
+    document.getElementById("status").textContent =
+        response.ok ? "FAQ saved successfully!" :
+        (data.message || "Unable to save FAQ. Check admin login.");
+
+    if (response.ok) {
+        event.target.reset();
+        loadFAQs();
+    }
+});
+
+loadFAQs();
+</script>
+
+<script src="/chatbot.js"></script>
+</body>
+</html>

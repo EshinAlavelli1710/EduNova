@@ -1,0 +1,186 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduNova Course Management</title>
+<link rel="stylesheet" href="/style.css">
+    <style>
+        body {
+            font-family: Arial;
+            background: #f1f5f9;
+            margin: 0;
+        }
+
+        header {
+            background: #172554;
+            color: white;
+            padding: 20px;
+        }
+
+        main {
+            max-width: 850px;
+            margin: 30px auto;
+            padding: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        input, textarea {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 12px;
+            margin: 10px 0;
+        }
+
+        button {
+            padding: 10px 16px;
+            background: #172554;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .delete {
+            background: #dc2626;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>EduNova Admin</h1>
+    <p>Course Management</p>
+</header>
+
+<main>
+
+    <div class="card">
+        <h2>Add New Course</h2>
+
+        <form id="courseForm">
+
+            <input type="text" id="title"
+                   placeholder="Course Title" required>
+
+            <textarea id="description"
+                      placeholder="Course Description"
+                      required></textarea>
+
+            <input type="text" id="duration"
+                   placeholder="Course Duration"
+                   required>
+
+            <button type="submit">Add Course</button>
+
+        </form>
+    </div>
+
+    <div class="card">
+        <h2>Available Courses</h2>
+        <div id="courseList">Loading...</div>
+        <p id="message"></p>
+    </div>
+
+</main>
+
+<script>
+
+async function loadCourses() {
+
+    const response = await fetch("/api/courses");
+
+    if (!response.ok) {
+        document.getElementById("courseList").innerText =
+            "Unable to load courses.";
+        return;
+    }
+
+    const courses = await response.json();
+    const container = document.getElementById("courseList");
+
+    container.replaceChildren();
+
+    courses.forEach(course => {
+
+        const card = document.createElement("div");
+        card.className = "card";
+
+        const title = document.createElement("h3");
+        title.textContent = course.title;
+
+        const description = document.createElement("p");
+        description.textContent = course.description;
+
+        const duration = document.createElement("p");
+        duration.textContent = "Duration: " + course.duration;
+
+        const button = document.createElement("button");
+        button.className = "delete";
+        button.textContent = "Delete Course";
+        button.onclick = () => deleteCourse(course.id);
+
+        card.append(title, description, duration, button);
+        container.appendChild(card);
+    });
+
+    if (courses.length === 0) {
+        container.innerText = "No courses added yet.";
+    }
+}
+
+document.getElementById("courseForm")
+.addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    const response = await fetch("/api/courses", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+            title: document.getElementById("title").value,
+            description: document.getElementById("description").value,
+            duration: document.getElementById("duration").value
+        })
+    });
+
+    const message = await response.text();
+
+    document.getElementById("message").innerText =
+        response.ok ? "Course added successfully!" : message;
+
+    if (response.ok) {
+        this.reset();
+        loadCourses();
+    }
+});
+
+async function deleteCourse(id) {
+
+    if (!confirm("Delete this course?")) return;
+
+    const response = await fetch(
+        "/api/courses/" + id,
+        {method: "DELETE"}
+    );
+
+    document.getElementById("message").innerText =
+        await response.text();
+
+    if (response.ok) loadCourses();
+}
+
+loadCourses();
+
+</script>
+<script src="/chatbot.js"></script>
+</body>
+</html>

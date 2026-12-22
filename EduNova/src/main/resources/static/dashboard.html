@@ -1,0 +1,156 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="/style.css">
+    <title>EduNova Dashboard</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            margin: 0;
+            background: #f1f5f9;
+        }
+
+        header {
+            background: #172554;
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .container {
+            max-width: 750px;
+            margin: 40px auto;
+            padding: 25px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            margin-top: 20px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px #0001;
+        }
+
+        .info {
+            background: #eff6ff;
+            padding: 15px;
+            margin: 12px 0;
+            border-radius: 8px;
+        }
+
+        button {
+            background: #dc2626;
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        #message {
+            color: #dc2626;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>EduNova</h2>
+    <button onclick="logout()">Logout</button>
+    <a href="/courses.html">Explore Courses</a>
+</header>
+
+<div class="container">
+
+    <h1>Student Dashboard</h1>
+
+    <div class="card">
+
+        <h2>Welcome, <span id="studentName">Loading...</span>!</h2>
+
+        <div class="info">
+            <strong>Student Name:</strong>
+            <span id="name"></span>
+        </div>
+
+        <div class="info">
+            <strong>Email:</strong>
+            <span id="email"></span>
+        </div>
+
+        <div class="info">
+            <strong>Course:</strong>
+            <span id="course"></span>
+        </div>
+
+        <p id="message"></p>
+
+    </div>
+
+</div>
+
+<script>
+
+async function loadStudent() {
+
+    try {
+
+        const response = await fetch("/api/students/me");
+
+        if (response.status === 401) {
+            window.location.replace("/login.html");
+            return;
+        }
+
+        if (!response.ok) {
+            document.getElementById("message").innerText =
+                "Unable to load student details.";
+            return;
+        }
+
+        const student = await response.json();
+
+        document.getElementById("studentName").innerText =
+            student.name;
+
+        document.getElementById("name").innerText =
+            student.name;
+
+        document.getElementById("email").innerText =
+            student.email;
+
+        document.getElementById("course").innerText =
+            student.course;
+
+    } catch (error) {
+
+        document.getElementById("message").innerText =
+            "Server connection failed.";
+
+    }
+
+}
+
+async function logout() {
+
+    await fetch("/api/students/logout", {
+        method: "POST"
+    });
+
+    window.location.replace("/login.html");
+
+}
+
+loadStudent();
+
+</script>
+<script src="/chatbot.js"></script>
+</body>
+</html>

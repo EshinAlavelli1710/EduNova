@@ -1,0 +1,218 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduNova | Student Help Center</title>
+    <link rel="stylesheet" href="/style.css">
+
+    <style>
+        body {
+            margin: 0;
+            background: #f3f7fc;
+            font-family: Arial, sans-serif;
+        }
+
+        nav {
+            background: #123b68;
+            color: white;
+            padding: 18px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            margin-left: 18px;
+        }
+
+        .hero {
+            text-align: center;
+            padding: 65px 20px 35px;
+        }
+
+        .hero h1 {
+            color: #123b68;
+            font-size: 38px;
+        }
+
+        .hero p {
+            color: #586779;
+            font-size: 17px;
+        }
+
+        .categories {
+            max-width: 1050px;
+            margin: 25px auto;
+            padding: 15px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 18px;
+        }
+
+        .category {
+            background: white;
+            padding: 23px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 3px 12px #00000010;
+            cursor: pointer;
+            border: 1px solid #e4ebf3;
+        }
+
+        .category:hover {
+            transform: translateY(-3px);
+        }
+
+        .category h3 {
+            color: #174477;
+        }
+
+        .category p {
+            color: #65758a;
+            font-size: 13px;
+        }
+
+        .chat-section {
+            text-align: center;
+            padding: 30px 15px 55px;
+        }
+
+        .chat-section button {
+            background: #1769aa;
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        footer {
+            background: #123b68;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+
+<nav>
+    <h2>EduNova</h2>
+
+    <div>
+        <a href="/index.html">Home</a>
+        <a href="/faq.html">FAQs</a>
+        <a href="/register.html">Register</a>
+        <a href="/login.html">Login</a>
+        <a href="/admin-login.html">Admin</a>
+    </div>
+</nav>
+
+<section class="hero">
+    <h1>Your College Questions, Answered!</h1>
+    <p>Welcome to EduNova – Your Student FAQ Help Center.</p>
+    <p>Ask questions about admissions, exams, fees, results and more.</p>
+</section>
+
+<section class="categories">
+
+    <div class="category" onclick="askCategory('Admissions')">
+        <h3>🎓 Admissions</h3>
+        <p>Applications and eligibility</p>
+    </div>
+
+    <div class="category" onclick="askCategory('Examinations')">
+        <h3>📝 Examinations</h3>
+        <p>Timetables and hall tickets</p>
+    </div>
+
+    <div class="category" onclick="askCategory('Fee Payments')">
+        <h3>💳 Fee Payments</h3>
+        <p>Fees and payment information</p>
+    </div>
+
+    <div class="category" onclick="askCategory('Results')">
+        <h3>📊 Results</h3>
+        <p>Marks and grades</p>
+    </div>
+
+    <div class="category" onclick="askCategory('Attendance')">
+        <h3>📅 Attendance</h3>
+        <p>Attendance information</p>
+    </div>
+
+    <div class="category" onclick="askCategory('Library')">
+        <h3>📚 Library</h3>
+        <p>Books and borrowing</p>
+    </div>
+
+    <div class="category" onclick="askCategory('Scholarships')">
+        <h3>🏆 Scholarships</h3>
+        <p>Financial assistance</p>
+    </div>
+
+    <div class="category" onclick="askCategory('Placements')">
+        <h3>💼 Placements</h3>
+        <p>Jobs and career guidance</p>
+    </div>
+
+    <div class="category" onclick="askCategory('College Timings')">
+        <h3>⏰ College Timings</h3>
+        <p>Working hours and holidays</p>
+    </div>
+
+    <div class="category" onclick="askCategory('Certificates')">
+        <h3>📄 Certificates</h3>
+        <p>Study certificates and TC</p>
+    </div>
+
+</section>
+
+<section class="chat-section">
+    <h2>Need Help?</h2>
+    <p>Ask EduNova your college-related question.</p>
+    <button onclick="startEduNovaChat()">
+    Start Chatting
+</button>
+</section>
+
+<footer>
+    <p>© 2026 EduNova | Student FAQ Chatbot</p>
+</footer>
+
+<script src="/chatbot.js"></script>
+
+<script>
+    function askCategory(category) {
+        const questions = {
+            "Admissions": "How can I apply for college admission?",
+            "Examinations": "Where can I find the examination timetable?",
+            "Fee Payments": "How can I pay my college fees?",
+            "Results": "How can I check my examination results?",
+            "Attendance": "How can I check my attendance?",
+            "Library": "How can I borrow a library book?",
+            "Scholarships": "How can I apply for a scholarship?",
+            "Placements": "How can I register for campus placements?",
+            "College Timings": "What are the college working hours?",
+            "Certificates": "How can I apply for a study certificate?"
+        };
+
+        const question = questions[category];
+
+        if (question) {
+            sessionStorage.setItem("edunovaSuggestedQuestion", question);
+            window.location.href = "/faq.html";
+        }
+    }
+</script>
+
+</body>
+</html>
